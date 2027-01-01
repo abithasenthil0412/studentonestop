@@ -1,7 +1,7 @@
 # Student One Stop backend: AI academic and college counsellor
 
 ## Stack
-Java 21, Spring Boot 3.4.5, PostgreSQL/Supabase, Supabase Auth JWT, Claude API through the official Java SDK (with web search for colleges), Apache PDFBox.
+Java 21, Spring Boot 3.4.5, PostgreSQL/Supabase, Supabase Auth JWT, Google Gemini through the official Java SDK (with Google Search grounding), Apache PDFBox.
 
 ## 1. Database
 Open YOUR Supabase project → SQL Editor → New query. Paste and run:
@@ -23,14 +23,14 @@ Set these in the backend process environment or in an ignored `student-one-stop-
 - `DB_USERNAME`: `postgres.iefpmveafvmknfdatomi`
 - `DB_PASSWORD`: your database password
 - `SUPABASE_URL`: `https://iefpmveafvmknfdatomi.supabase.co`
-- `ANTHROPIC_API_KEY`: your Claude API key from https://platform.claude.com. (On your own machine `ant auth login` also works: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
-- `ANTHROPIC_MODEL` (optional): `claude-opus-5-6` by default. `claude-sonnet-5-6` costs about half as much per token.
+- `GOOGLE_API_KEY`: your Gemini API key from Google AI Studio. Keep it in the backend environment only.
+- `GEMINI_MODEL` (optional): defaults to the stable `gemini-3.8-flash` model.
 - `DEMO_COLLEGE_LOGIN` (optional): `false` turns off the demo college's login. **Set this before real students use the app.** The login is printed on the login page, and it shows the name, email, marks and application of everyone who applied to the demo college.
 - `CORS_ALLOWED_ORIGINS`: frontend URL(s), e.g. `http://localhost:5173`
 
 For local development, create `.env.local` beside this backend's `pom.xml` and add the correct `DB_PASSWORD`. The application loads this file when started from the backend folder.
 
-Do not put the Claude key in React `.env` variables prefixed with `VITE_` or `REACT_APP_`. Browser code must call this backend instead.
+Do not put the Gemini key in React `.env` variables prefixed with `VITE_` or `REACT_APP_`. Browser code must call this backend instead.
 
 ## 3. Run
 `./mvnw spring-boot:run` (or run `StudentOneStopApplication` from IntelliJ).
@@ -90,17 +90,16 @@ Each of these returns the whole session: `stage`, `input` (which control to show
 - **Chances:** a rating is shown only with at least one cutoff from a page that was really opened.
 - **Sources:** a ranking or student review is shown only if the web search really visited the page it is credited to. Fees without such a page are marked as estimates.
 - **Documents:** the AI checks the document type. The name on a document is stored but not compared with the name the student entered. This does not prove that a document is genuine; `verification_status` stays `Pending` for a person to decide.
-- **Privacy:** uploaded files go to the Claude API to be read. The default model keeps API data for 30 days. Later calls send marks, achievements, answers and filters (including home city and state), but not the name, email, phone or address on the profile.
+- **Privacy:** uploaded files are sent to Gemini for document extraction. Later calls send marks, achievements, answers and filters (including home city and state), but not the name, email, phone or address on the profile. Review the applicable Google API data-use terms before production use.
 
 ## 5. Frontend integration
 Set `VITE_API_BASE_URL=http://localhost:8080` (Vite) or equivalent. After Supabase login, send the access token in every API request:
 `Authorization: Bearer ${session.access_token}`.
-Never expose the database password or Claude key in frontend code.
+Never expose the database password or Gemini key in frontend code.
 
 ## AI cost and errors
-Each call logs its token and web search counts, so real cost can be worked out from the backend log. A list search is limited to 12 web searches ($10 per 1,000).
-When the API credit runs out, students see that the counsellor is paused and their progress is saved, and the log says where to check billing. Web search must be on in the Claude Console (Settings, Capabilities); it is on by default.
-If Claude's safety filter declines a request, another Claude model answers it (server-side fallback, a beta feature).
+Gemini prompt and output token counts are logged. Google Search grounding may have separate usage and billing; check the limits and pricing for the Google AI project that owns the key. The application asks Gemini to keep searches within the configured prompt limit, but the Google Search tool does not expose a hard per-request search-count setting.
+When the API key is missing or invalid, students receive a configuration message and the backend log records the upstream status without exposing the key.
 
 ## Removed
 The Know Your Skill API (`/api/skills`, `/api/assessments`) is gone. Its tables, `student_skills` and `skill_assessments`, are left in the database so no data is lost.

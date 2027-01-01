@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Small builders for the strict JSON schemas sent to the Claude API. */
+/** Small builders for the counsellor response schemas sent to Gemini. */
 final class JsonSchema {
     private JsonSchema() {}
 

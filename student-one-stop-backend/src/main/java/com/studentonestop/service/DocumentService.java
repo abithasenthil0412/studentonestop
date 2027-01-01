@@ -287,7 +287,7 @@ public class DocumentService {
         if (pages == 0 || pages > MAX_PAGES) throw bad("The PDF must have between 1 and " + MAX_PAGES + " pages");
     }
 
-    /** Large phone photos are shrunk before they go to Claude, which limits the size of an image. The original is what we store. */
+    /** Large phone photos are shrunk before they go to Gemini, which limits the size of an image. The original is what we store. */
     private static Attachment photo(String contentType, byte[] bytes) {
         try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
             ImageReader reader = ImageIO.getImageReaders(in).next();

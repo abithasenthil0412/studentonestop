@@ -13,12 +13,13 @@ This backend is aligned to the existing Supabase PostgreSQL core schema:
 1. Open Supabase → SQL Editor.
 2. Paste and run the complete contents of `src/main/resources/db/migration/V2__complete_frontend_tables.sql`.
 3. This is an additive migration. It creates the additional feature tables and indexes; it does not drop or recreate your existing tables or rows.
-4. Keep the same IntelliJ environment variables already configured: `DB_PASSWORD` and `ANTHROPIC_API_KEY`. Keep your existing `DB_URL`, `DB_USERNAME`, and `SUPABASE_URL` values if you have set them.
-5. Open this extracted backend folder in IntelliJ and run `StudentOneStopApplication`.
+4. Keep your existing `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `SUPABASE_URL` backend environment variables.
+5. Set `GOOGLE_API_KEY` in the backend environment. Optionally set `GEMINI_MODEL`; it defaults to `gemini-3.8-flash`.
 
 Do not run the old V1 migration against an already populated project. V1 documents the original five-table schema; V2 is the migration intended for the current database.
 
-6. For the AI counsellor, also run `V3__ai_counsellor_tables.sql` after V2.
+Before using the counsellor, apply `V3__ai_counsellor_tables.sql`, `V4__exams_and_applications.sql`, and `V5__onboarding_and_admission_routes.sql` after V2, in order.
+6. Open this extracted backend folder in IntelliJ and run `StudentOneStopApplication`.
 
 ## Main endpoints
 
@@ -28,7 +29,7 @@ Authenticated student: `/api/me`, `/api/students/profile` (POST/PUT), `/api/appl
 
 Authenticated college: `/api/colleges/profile`, `/api/college/courses` (POST), `/api/college/courses/{courseId}` (DELETE), `/api/college/applications` (GET), `/api/college/applications/{applicationId}/status` (PATCH), `/api/college/scholarships` (POST).
 
-AI counsellor, document upload and college list: see `README.md`, section 4 (requires `ANTHROPIC_API_KEY`).
+AI counsellor, document upload and college list: see `README.md`, section 4 (AI calls require the backend-only `GOOGLE_API_KEY`).
 
 All authenticated endpoints require `Authorization: Bearer <Supabase access_token>`.
 

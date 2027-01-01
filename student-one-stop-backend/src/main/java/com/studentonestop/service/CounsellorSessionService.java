@@ -43,10 +43,9 @@ public class CounsellorSessionService {
     private final AiCounsellorService ai;
     private final DocumentService documents;
     private final CollegeListService colleges;
-    private final AdmissionsService admissions;
     private final ObjectMapper mapper = new ObjectMapper();
-    public CounsellorSessionService(JdbcTemplate db, TransactionTemplate tx, AiCounsellorService ai, DocumentService documents, CollegeListService colleges, AdmissionsService admissions) {
-        this.db = db; this.tx = tx; this.ai = ai; this.documents = documents; this.colleges = colleges; this.admissions = admissions;
+    public CounsellorSessionService(JdbcTemplate db, TransactionTemplate tx, AiCounsellorService ai, DocumentService documents, CollegeListService colleges) {
+        this.db = db; this.tx = tx; this.ai = ai; this.documents = documents; this.colleges = colleges;
     }
 
     // ---------- Starting and reading a session ----------
